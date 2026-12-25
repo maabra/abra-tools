@@ -110,6 +110,11 @@ test('a generous limit does not inflate a small video', async () => {
   assert.ok(job.results[0].size < video.length * 1.1, `${job.results[0].size} vs ${video.length}`);
 });
 
+test('results are named after their source, in any alphabet', async () => {
+  const job = await process('gif', [['Привет ünï.mp4', video]], { width: '32', fps: '2', limit: 'false' });
+  assert.equal(job.results[0].name, 'Привет ünï.gif');
+});
+
 test('a start time after the end is explained', async () => {
   const job = await process('gif', [['clip.mp4', video]], { start: '10' });
   assert.equal(job.status, 'error');

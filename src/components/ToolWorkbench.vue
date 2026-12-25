@@ -8,7 +8,7 @@ import PdfSettings from './PdfSettings.vue';
 import ResultList from './ResultList.vue';
 import VideoSettings from './VideoSettings.vue';
 import VideoSource from './VideoSource.vue';
-import { wakeServer } from '../lib/api.js';
+import { jobExists, wakeServer } from '../lib/api.js';
 import { keyOf, pathOf, sortFiles } from '../lib/files.js';
 import { plural } from '../lib/format.js';
 import { serverTask, useJob, workerTask } from '../lib/job.js';
@@ -115,8 +115,12 @@ async function submit() {
   outcome.value?.scrollIntoView({ block: 'nearest' });
 }
 function videoTask() {
-  const sourceId = video.sourceId.value;
-  return serverTask({ tool: tool.id, ...settings.value, sourceId }, sourceId ? [] : files.value);
+  const chosen = [...files.value], fields = { tool: tool.id, ...settings.value };
+  return async context => {
+    // Reuse the copy on the server. When it has expired, the file or link is simply sent again.
+    const id = video.sourceId.value, sourceId = id && await jobExists(id, context.signal) ? id : '';
+    return serverTask({ ...fields, sourceId }, sourceId ? [] : chosen)(context);
+  };
 }
 function localTask() {
   // Plain copies: reactive objects cannot be sent to a worker.

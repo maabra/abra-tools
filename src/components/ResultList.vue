@@ -13,6 +13,8 @@ const summary = computed(() => {
   const size = sum('size'), original = results.every(result => result.original) ? sum('original') : 0;
   return original ? `${plural(results.length, 'file')} · ${bytes(original)} → ${bytes(size)} · ${change(original, size)}` : `${plural(results.length, 'file')} · ${bytes(size)}`;
 });
+/** A GIF is normally larger than its video, so only good news is worth a comparison. */
+const saving = result => props.tool.id === 'gif' && result.size >= result.original ? '' : change(result.original, result.size);
 const heading = computed(() => {
   const { results } = props.job;
   return results.every(result => result.original && result.size < result.original) ? 'A little lighter. All yours.' : 'All done. All yours.';
@@ -31,7 +33,7 @@ const heading = computed(() => {
     <ul>
       <li v-for="result in job.results" :key="result.id" class="result-row">
         <img v-if="result.preview" class="result-thumb" :src="result.url" alt="" loading="lazy" decoding="async"><FileText v-else :size="19"/>
-        <div><strong>{{ result.path || result.name }}</strong><span>{{ [bytes(result.size), change(result.original, result.size), result.detail].filter(Boolean).join(' · ') }}</span></div>
+        <div><strong>{{ result.path || result.name }}</strong><span>{{ [bytes(result.size), saving(result), result.detail].filter(Boolean).join(' · ') }}</span></div>
         <button v-if="result.before" type="button" class="button small" :aria-label="`Compare ${result.name} with the original`" @click="compared = result"><Columns2 :size="15"/><span class="wide-only">Compare</span></button>
         <a class="icon-btn" :href="result.url" :download="result.name" :aria-label="`Download ${result.name}`"><Download :size="20"/></a>
       </li>

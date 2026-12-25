@@ -67,6 +67,12 @@ try {
     await page.getByRole('button',{name:'Squeeze my video'}).click();
     await page.locator('.results').waitFor();
     assert.match(await page.locator('.result-row').innerText(),/160 × 120 · 1\.\d s/);
+    // An expired source is uploaded again without asking.
+    let checks=0;
+    await page.route(/\/api\/jobs\/[^/]+$/,route=>route.request().method()==='GET'&&!checks++?route.fulfill({status:404,json:{error:'expired'}}):route.continue());
+    await page.getByRole('button',{name:'Squeeze my video'}).click();
+    await page.locator('.result-row',{hasText:'source-smaller.mp4'}).waitFor();
+    assert.match(submissions.at(-1),/filename="source.webm"/);
     // A server that restarts loses its jobs. The page must say so instead of retrying forever.
     await page.route(/\/api\/jobs\/[^/]+$/,route=>route.fulfill({status:404,json:{error:'expired'}}));
     await page.getByRole('button',{name:'Squeeze my video'}).click();

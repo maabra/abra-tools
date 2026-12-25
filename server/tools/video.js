@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ffmpeg, inspect, SAFE_INPUT } from '../ffmpeg.js';
-import { number, clipRange, twitterUrl, nextGifSize, videoBitrate } from '../utils.js';
+import { number, clipRange, safeName, twitterUrl, nextGifSize, videoBitrate } from '../utils.js';
 import { run } from '../run.js';
 
 const FETCH_FAILED = 'X did not let this video be downloaded. The post may be private, removed, age-restricted or have no video. Save the video and upload it here instead.';
@@ -25,7 +25,7 @@ async function download(job, link) {
 async function resolveInput(job, findJob) {
   const { files, options } = job;
   if (files.length > 1) throw new Error('Choose one video at a time.');
-  if (files.length) { job.originalSize = files[0].size; return files[0].path; }
+  if (files.length) { job.originalSize = files[0].size; job.sourceName = files[0].originalname; return files[0].path; }
   if (options.sourceId && job.tool !== 'inspect') {
     const source = findJob(options.sourceId);
     if (source?.tool !== 'inspect' || source.status !== 'done' || !source.source) {
@@ -35,6 +35,7 @@ async function resolveInput(job, findJob) {
     // A hard link keeps the data available without duplicating up to 1 GB.
     await fs.link(source.source, input).catch(() => fs.copyFile(source.source, input));
     job.originalSize = source.originalSize;
+    job.sourceName = source.sourceName;
     return input;
   }
   if (options.url) {
@@ -44,6 +45,9 @@ async function resolveInput(job, findJob) {
   }
   throw new Error('Choose a video, or paste a public X / Twitter post link.');
 }
+
+/** Name a result after its source: "holiday.mov" becomes "holiday-smaller.mp4". */
+const resultName = (job, ending, fallback) => job.sourceName ? safeName(job.sourceName).replace(/\.[^.]+$/, '') + ending : fallback;
 
 /** Read a video once so the page can show its details and convert it repeatedly without another upload. */
 export async function inspectTool(job, _addResult, findJob) {
@@ -89,7 +93,7 @@ export async function videoTool(job, addResult, findJob) {
   }
   const output = await inspect(job, dest);
   const trimmed = duration < meta.duration - 0.05;
-  await addResult(dest, 'smaller-video.mp4', {
+  await addResult(dest, resultName(job, '-smaller.mp4', 'smaller-video.mp4'), {
     original: trimmed ? undefined : job.originalSize,
     detail: `${output.width} × ${output.height} · ${output.duration.toFixed(1)} s`,
   });
@@ -125,7 +129,7 @@ export async function gifTool(job, addResult, findJob) {
     ({ width, fps } = next);
   }
   const output = await inspect(job, dest);
-  await addResult(dest, 'actual-animation.gif', {
+  await addResult(dest, resultName(job, '.gif', 'actual-animation.gif'), {
     original: job.originalSize,
     detail: `${output.width} × ${output.height} · ${Number(fps.toFixed(1))} fps · ${(duration / speed).toFixed(1)} s`,
   });

@@ -14,8 +14,8 @@ export function jpegOrientation(bytes) {
   let orientation = 1;
   segments(bytes, (marker, offset, length) => {
     if (marker !== 0xe1 || String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)) !== 'Exif') return false;
-    const view = new DataView(bytes.buffer, bytes.byteOffset + offset + 10, length - 10);
     try {
+      const view = new DataView(bytes.buffer, bytes.byteOffset + offset + 10, length - 10);
       const little = view.getUint16(0) === 0x4949, start = view.getUint32(4, little);
       for (let i = 0; i < view.getUint16(start, little); i++) {
         const entry = start + 2 + i * 12;

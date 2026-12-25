@@ -11,6 +11,9 @@ export const wakeServer = () => fetch('/healthz').catch(() => {});
 
 export const deleteJob = id => fetch(`/api/jobs/${id}`, { method: 'DELETE' }).catch(() => {});
 
+/** Whether the server still has a job. Files are kept for an hour, or until it restarts. */
+export const jobExists = (id, signal) => fetch(`/api/jobs/${id}`, { signal }).then(response => response.ok, () => false);
+
 /** Upload a job and resolve with its id. XMLHttpRequest is used because fetch has no upload progress. */
 export function postJob(fields, files, { signal, onProgress }) {
   const form = new FormData();

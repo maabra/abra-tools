@@ -1,0 +1,28 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser-local
+      - name: Test the video tools against the production server
+        run: |
+          NODE_ENV=production npm start &
+          curl --silent --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/healthz
+          npm run test:smoke
+          npm run test:browser-video

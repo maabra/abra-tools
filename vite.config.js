@@ -14,5 +14,9 @@ const pdfjsAssets = ['cmaps', 'standard_fonts', 'wasm'].map(name => ({
 export default defineConfig({
   plugins: [vue(), viteStaticCopy({ targets: pdfjsAssets })],
   worker: { format: 'es' },
-  optimizeDeps: { exclude: ['@jsquash/avif'] },
+  optimizeDeps: {
+    exclude: ['@jsquash/avif'],
+    // Found late, inside the worker, these would reload the page during the first job.
+    include: ['fflate', 'pdf-lib', 'pdfjs-dist'],
+  },
 });

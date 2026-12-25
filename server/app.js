@@ -17,7 +17,7 @@ const CONTENT_SECURITY_POLICY = [
 
 export function createApp({ hosting, queue, dist }) {
   const app = express();
-  const upload = multer({ dest: queue.root, limits: UPLOAD_LIMITS });
+  const upload = multer({ dest: queue.root, limits: UPLOAD_LIMITS, defParamCharset: 'utf8' });
   const discard = files => Promise.all((files || []).map(file => fs.rm(file.path, { force: true }).catch(() => {})));
   app.disable('x-powered-by');
 

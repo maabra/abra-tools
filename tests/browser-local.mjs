@@ -172,6 +172,9 @@ try {
     await page.locator('button[type=submit]').click();await page.locator('.alert').waitFor();
     assert.match(await page.locator('.alert').innerText(),/1.+2/);
 
+    // PDF.js needs these files for some fonts and image types. A wrong folder only shows up in rare PDFs.
+    for(const asset of ['cmaps/Adobe-Japan1-UCS2.bcmap','standard_fonts/FoxitSerif.pfb','wasm/openjpeg.wasm'])assert.equal(await page.evaluate(async url=>(await fetch(url)).status,`/pdfjs/${asset}`),200,asset);
+
     // ---- Shrinking, photos as pages, and pages as images
     await open(page,'PDF playground');
     await page.getByText('Shrink PDF',{exact:true}).click();

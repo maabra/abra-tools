@@ -193,6 +193,7 @@ input[type=checkbox] { flex: none; width: 17px; height: 17px; accent-color: var(
 .trim-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; margin-top: 7px; font-variant-numeric: tabular-nums; }
 .trim-buttons { display: flex; gap: 10px; }
 .trim-fields { margin: 12px 0 0; }
+.trim-fields + .hint { margin-top: 8px; }
 
 .bench-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .bench-footer > span { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
