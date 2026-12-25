@@ -10,7 +10,7 @@
     "test": "node --test",
     "test:smoke": "node tests/smoke.mjs",
     "test:browser-local": "node tests/browser-local.mjs",
-    "test:gif": "node tests/browser-gif.mjs"
+    "test:browser-video": "node tests/browser-video.mjs"
   },
   "dependencies": {
     "@jsquash/avif": "^2.1.1",
