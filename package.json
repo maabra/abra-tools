@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "node server/index.js",
     "build": "vite build --configLoader native",
@@ -10,7 +13,7 @@
     "test": "node --test",
     "test:smoke": "node tests/smoke.mjs",
     "test:browser-local": "node tests/browser-local.mjs",
-    "test:gif": "node tests/browser-gif.mjs"
+    "test:browser-video": "node tests/browser-video.mjs"
   },
   "dependencies": {
     "@jsquash/avif": "^2.1.1",
@@ -24,12 +27,15 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "sharp": "^0.35.5",
-    "vite": "^7.0.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
     "@playwright/test": "^1.64.1",
     "@vitejs/plugin-vue": "^6.0.10",
+    "vite": "^7.3.8",
     "vite-plugin-static-copy": "^4.1.1"
   },
   "overrides": {
